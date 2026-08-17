@@ -1113,8 +1113,8 @@ Then:
 
 HERE ARE THE APIS
 THIS IS WHERE TO RESEARCH: ZSTLASB.CYOU
-THE API KEY:zv_live_350fd39a228ed60b401e1d798aef5aa2aff9937f8ea64ef1
-My TELEGRAM bot token : 8949983147:AAFlalMwk1r-ENZaJQQMvKxsAaIu3LUjhWs
+THE API KEY: [REDACTED — kept only in the gitignored .env. ROTATE IT: this value was public in git history.]
+My TELEGRAM bot token : [REDACTED — kept only in the gitignored .env. ROTATE IT via BotFather /revoke: this value was public in git history.]
 IF STILL NEEDED CREDENTIALS NOTIFY 
 
 Good luck building 
