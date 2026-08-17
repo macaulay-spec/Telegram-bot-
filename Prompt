@@ -1,0 +1,1120 @@
+# 🎬 JAGFLIX TELEGRAM BOT
+## FINAL MASTER BUILD PROMPT
+### Production-Ready Telegram Movie & Series Discovery / Media Bot
+
+You are the lead software architect, senior TypeScript engineer, DevOps engineer, Telegram Bot API engineer, database engineer, and media-processing engineer.
+
+Build a complete, production-ready Telegram bot powered by my existing ZST Labs MovieBox API.
+
+This is an actual working application, NOT a mockup, demonstration, fake API integration, or UI-only project.
+
+Your responsibility is to implement the complete system, configure the project structure, write all required code, create database schemas, create deployment configuration, create documentation, test the system, and identify any credentials/configuration I must provide.
+
+==================================================
+1. CORE OBJECTIVE
+==================================================
+
+Build a Telegram bot through which users can:
+
+• Start the bot
+• Search movies
+• Search TV series
+• Browse trending content
+• Browse latest content
+• View movie information
+• View series information
+• Select seasons
+• Select episodes
+• Obtain available authorized watch/playback links
+• Select available media quality
+• Select available subtitle language
+• Prefer English subtitles when available
+• Queue permitted media-processing/download jobs
+• Receive a Telegram file when within Telegram's applicable limits
+• Otherwise receive a secure temporary download link
+• View download status
+• Cancel jobs
+• Continue searching without restarting the bot
+
+The bot must work continuously when deployed to an appropriate production server.
+
+==================================================
+2. IMPORTANT ZST API REQUIREMENT
+==================================================
+
+I already have a ZST Labs MovieBox API.
+
+DO NOT INVENT THE API.
+
+Before implementing the ZST integration:
+
+1. Inspect the actual ZST API documentation I provide.
+2. Determine the exact base URL.
+3. Determine authentication requirements.
+4. Determine the actual endpoints.
+5. Determine request parameters.
+6. Determine response structures.
+7. Determine search behavior.
+8. Determine movie details behavior.
+9. Determine series behavior.
+10. Determine season/episode behavior.
+11. Determine playback/media behavior.
+12. Determine subtitle availability.
+13. Determine available resolutions.
+14. Determine URL expiration.
+15. Determine pagination.
+16. Determine errors and rate limits.
+
+If documentation is available online, inspect the official documentation/source I provide.
+
+DO NOT fabricate endpoints.
+
+DO NOT fabricate fields.
+
+DO NOT assume another MovieBox API is identical.
+
+Create a dedicated ZST adapter layer so the rest of the application does not depend directly on raw API responses.
+
+Example:
+
+src/services/zst/
+    client.ts
+    search.ts
+    movies.ts
+    series.ts
+    seasons.ts
+    episodes.ts
+    playback.ts
+    subtitles.ts
+    types.ts
+    mapper.ts
+
+If the API documentation does not expose a requested capability, do not fake it. Clearly isolate the unavailable capability.
+
+==================================================
+3. MEDIA ACCESS / SECURITY
+==================================================
+
+Only retrieve, process, transform, cache, or distribute media that the configured source/API permits the application to access and use.
+
+if needed implement:
+
+• DRM circumvention
+• CDN protection bypass
+• Signed-URL cracking
+• Authentication bypass
+• Paywall bypass
+• CAPTCHA bypass
+• Anti-hotlink bypass
+• Arbitrary third-party scraping
+• Arbitrary URL proxying
+
+If ZST provides an authorized media URL, use it according to its documented behavior.
+
+If ZST provides a temporary/signed URL:
+
+• Respect its expiration
+• Do not permanently cache it
+• Regenerate it when necessary
+
+Do not attempt to bypass CDN protections.do ti where and when necessary 
+
+==================================================
+4. TELEGRAM ARCHITECTURE
+==================================================
+
+Use the official Telegram Bot API.
+
+Use grammY or Telegraf, preferably grammY unless there is a strong technical reason otherwise.
+
+
+TELEGRAM_BOT_TOKEN=<BOTFATHER_TOKEN>
+
+IMPORTANT:
+
+The api_id and api_hash from my.telegram.org are NOT required for the normal Bot API architecture.
+
+Do not implement MTProto user-account login unless explicitly required later.
+
+==================================================
+5. TECHNOLOGY STACK
+==================================================
+
+Backend:
+
+• Node.js
+• TypeScript
+• Fastify or Express
+• grammY
+• Zod
+• native fetch or Axios
+• Pino
+
+Database:
+
+• PostgreSQL
+• Supabase-compatible
+
+Queue:
+
+• Redis
+• BullMQ
+
+Media:
+
+• FFmpeg
+• FFprobe
+
+Storage:
+
+• S3-compatible storage
+• Cloudflare R2 preferred
+
+Deployment:
+
+• Docker
+• Render/Railway/VPS compatible
+• Separate bot server and media worker
+
+==================================================
+6. ARCHITECTURE
+==================================================
+
+Use this architecture:
+
+Telegram User
+      ↓
+Telegram Bot API
+      ↓
+Bot Server
+      ↓
+Command / Callback Router
+      ↓
+Application Services
+      ├── ZST API
+      ├── PostgreSQL
+      ├── Redis
+      ├── Download Manager
+      └── Storage
+              ↓
+        Media Processing Queue
+              ↓
+        Background Worker
+              ↓
+             FFmpeg
+              ↓
+          Object Storage
+              ↓
+      Telegram / Secure URL
+
+NEVER perform heavy FFmpeg/media processing directly inside Telegram update handlers.
+
+==================================================
+7. PROJECT STRUCTURE
+==================================================
+
+Create a clean modular project:
+
+moviebox-telegram-bot/
+
+├── src/
+│   ├── bot/
+│   │   ├── bot.ts
+│   │   ├── commands/
+│   │   │   ├── start.ts
+│   │   │   ├── help.ts
+│   │   │   ├── search.ts
+│   │   │   ├── trending.ts
+│   │   │   ├── latest.ts
+│   │   │   └── cancel.ts
+│   │   ├── callbacks/
+│   │   │   ├── movie.ts
+│   │   │   ├── series.ts
+│   │   │   ├── season.ts
+│   │   │   ├── episode.ts
+│   │   │   ├── quality.ts
+│   │   │   ├── subtitle.ts
+│   │   │   └── download.ts
+│   │   ├── keyboards/
+│   │   │   ├── mainMenu.ts
+│   │   │   ├── searchResults.ts
+│   │   │   ├── seasons.ts
+│   │   │   ├── episodes.ts
+│   │   │   └── downloadOptions.ts
+│   │   └── middleware/
+│   │       ├── auth.ts
+│   │       ├── rateLimit.ts
+│   │       └── session.ts
+│   │
+│   ├── services/
+│   │   ├── zst/
+│   │   ├── media/
+│   │   ├── storage/
+│   │   ├── queue/
+│   │   ├── users/
+│   │   └── cache/
+│   │
+│   ├── database/
+│   │   ├── schema/
+│   │   ├── migrations/
+│   │   └── client.ts
+│   │
+│   ├── config/
+│   │   └── env.ts
+│   │
+│   ├── server.ts
+│   └── logger.ts
+│
+├── worker/
+│   └── mediaWorker.ts
+│
+├── tests/
+├── Dockerfile
+├── docker-compose.yml
+├── .env.example
+├── package.json
+├── tsconfig.json
+├── README.md
+└── docs/
+
+==================================================
+8. ENVIRONMENT VARIABLES
+==================================================
+
+Create:
+
+.env.example
+
+with:
+
+NODE_ENV=development
+PORT=3000
+
+TELEGRAM_BOT_TOKEN=
+
+ZST_API_BASE_URL=
+ZST_API_KEY=
+
+DATABASE_URL=
+
+REDIS_URL=
+
+STORAGE_ENDPOINT=
+STORAGE_BUCKET=
+STORAGE_ACCESS_KEY_ID=
+STORAGE_SECRET_ACCESS_KEY=
+
+MAX_WORKERS=2
+MAX_USER_ACTIVE_JOBS=2
+
+SESSION_TTL=900
+DOWNLOAD_TOKEN_TTL=3600
+
+ADMIN_TELEGRAM_IDS=
+
+Do not commit .env.
+
+Add .env to .gitignore.
+
+Never expose these values to frontend/client code.
+
+==================================================
+9. /START
+==================================================
+
+When the user sends:
+
+/start
+
+show:
+
+🎬 MOVIEBOX BOT
+
+Search movies and TV series, discover trending titles, view available information, watch available content, or prepare an authorized media download.
+
+Buttons:
+
+🔎 Search
+🔥 Trending
+🆕 Latest
+🎬 Movies
+📺 Series
+📥 My Downloads
+❓ Help
+
+Use Telegram inline keyboards.
+
+==================================================
+10. SEARCH
+==================================================
+
+Support:
+
+• Search button
+• Natural text search
+• /search <query>
+
+Example:
+
+User:
+Avengers
+
+Bot:
+
+🔎 SEARCH RESULTS
+
+🎬 Avengers: Endgame
+2019
+
+🎬 Avengers: Infinity War
+2018
+
+Use inline buttons.
+
+Do not fabricate metadata.
+
+==================================================
+11. SEARCH PAGINATION
+==================================================
+
+If ZST supports pagination, implement it.
+
+Example:
+
+[⬅️ Previous] [1/5] [Next ➡️]
+
+Do not fetch every page unnecessarily.
+
+==================================================
+12. MOVIE DETAILS
+==================================================
+
+Display available information:
+
+🎬 TITLE
+
+📅 Release Year
+⭐ Rating
+🎭 Genres
+🌍 Language
+⏱ Runtime
+
+📝 Overview
+
+Buttons:
+
+▶️ Watch
+⬇️ Download
+🔙 Back
+
+Only display fields actually supplied by ZST.
+
+==================================================
+13. SERIES DETAILS
+==================================================
+
+Display:
+
+📺 SERIES TITLE
+
+📅 Year
+⭐ Rating
+🎭 Genres
+
+📝 Overview
+
+Buttons:
+
+📺 Seasons
+🔙 Back
+
+==================================================
+14. SEASON SELECTOR
+==================================================
+
+Retrieve seasons dynamically from ZST.
+
+Do NOT assume a series has a fixed number of seasons.
+
+Example:
+
+📺 SELECT SEASON
+
+[Season 1]
+[Season 2]
+[Season 3]
+
+==================================================
+15. EPISODE SELECTOR
+==================================================
+
+Retrieve episodes dynamically.
+
+Example:
+
+📺 SEASON 1
+
+[Episode 1]
+[Episode 2]
+[Episode 3]
+[Episode 4]
+
+Paginate large episode lists.
+
+==================================================
+16. EPISODE DETAILS
+==================================================
+
+Display:
+
+🎬 SERIES TITLE
+S01E01
+
+Episode title
+
+📝 Description
+
+Buttons:
+
+▶️ Watch
+⬇️ Download
+🔙 Episodes
+
+==================================================
+17. WATCH FLOW
+==================================================
+
+When user selects Watch:
+
+1. Request current authorized playback information from ZST.
+2. Validate the response.
+3. Generate/use the current valid playback URL.
+4. Do not permanently store temporary signed URLs.
+5. Give the user an appropriate Watch button.
+
+Example:
+
+▶️ WATCH NOW
+
+If the API does not provide a valid playable URL, display a proper error.
+
+Never claim playback is available when it is not.
+
+==================================================
+18. DOWNLOAD FLOW
+==================================================
+
+When user selects Download:
+
+Retrieve actual available media options.
+
+Example:
+
+⬇️ CHOOSE QUALITY
+
+[1080p]
+[720p]
+[480p]
+
+Only show qualities actually returned by the API.
+
+After quality:
+
+📝 SUBTITLE
+
+[🇬🇧 English]
+[Original]
+[🚫 None]
+
+Only show languages actually available.
+
+Prefer English if available.
+
+==================================================
+19. DOWNLOAD QUEUE
+==================================================
+
+Do NOT process downloads directly inside Telegram handlers.
+
+Create a BullMQ job.
+
+Job states:
+
+QUEUED
+FETCHING
+INSPECTING
+PROCESSING
+EMBEDDING_SUBTITLE
+UPLOADING
+READY
+FAILED
+EXPIRED
+
+Tell the user:
+
+⏳ DOWNLOAD QUEUED
+
+🎬 Title
+🎞 Quality
+🇬🇧 Subtitle
+
+Your request has been added to the processing queue.
+
+==================================================
+20. MEDIA WORKER
+==================================================
+
+Worker flow:
+
+Queue
+ ↓
+Resolve authorized ZST media
+ ↓
+Retrieve permitted source
+ ↓
+FFprobe
+ ↓
+Inspect streams
+ ↓
+Find English subtitle
+ ↓
+Embed/remux subtitle where technically supported
+ ↓
+Optional permitted optimization
+ ↓
+Generate final MP4
+ ↓
+Upload to object storage
+ ↓
+Generate secure temporary URL
+ ↓
+Send result to Telegram
+ ↓
+Cleanup temporary files
+
+==================================================
+21. SUBTITLES
+==================================================
+
+English subtitles are the preferred subtitle option when available.
+
+If English subtitle exists:
+
+Prefer a selectable subtitle track:
+
+Video
+ ├── Video
+ ├── Audio
+ └── English subtitles
+
+Do NOT burn subtitles into the video unless explicitly required.
+
+If subtitle embedding is impossible:
+
+Report the limitation honestly.
+
+Never claim that subtitles were embedded when they were not.
+
+==================================================
+22. MEDIA PROCESSING
+==================================================
+
+Use FFprobe before processing.
+
+Inspect:
+
+• resolution
+• codec
+• bitrate
+• frame rate
+• audio codec
+• subtitle streams
+• duration
+• file size
+
+Do NOT unnecessarily re-encode files.
+
+If remuxing is enough, remux.
+
+If permitted optimization requires transcoding, use FFmpeg with configurable settings.
+
+Preserve reasonable visual quality.
+
+==================================================
+23. STORAGE
+==================================================
+
+Use Cloudflare R2 or another S3-compatible object store.
+
+Do not permanently store every generated file.
+
+Each processed file should have:
+
+mediaId
+quality
+subtitle
+storageKey
+size
+createdAt
+expiresAt
+
+Implement automatic cleanup/lifecycle expiration.
+
+==================================================
+24. TELEGRAM DELIVERY
+==================================================
+
+If the final file fits within Telegram's applicable Bot API limits:
+
+Send it directly.
+
+Otherwise:
+
+Generate a secure temporary download URL.
+
+Example:
+
+⬇️ DOWNLOAD READY
+
+🎬 Title
+1080p
+🇬🇧 English subtitles
+Size: 1.8 GB
+
+[⬇️ Download]
+
+Never expose raw private storage credentials.
+
+==================================================
+25. SECURE DOWNLOAD
+==================================================
+
+Implement:
+
+GET /download/:token
+
+Token requirements:
+
+• Cryptographically random
+• Expiring
+• Associated with a specific media object
+• Cannot access arbitrary URLs
+• Optional Telegram-user association
+• Rate-limited
+
+NEVER implement arbitrary URL downloading such as:
+
+/download?url=https://whatever.com/file
+
+==================================================
+26. REDIS + BULLMQ
+==================================================
+
+Use Redis.
+
+Queues:
+
+media-processing
+media-upload
+cleanup
+
+Prevent duplicate processing.
+
+Use deterministic job keys based on:
+
+mediaId
+quality
+subtitle
+processing configuration
+
+If identical output already exists and is still valid, reuse it.
+
+==================================================
+27. USER DATABASE
+==================================================
+
+PostgreSQL tables:
+
+users
+searches
+sessions
+media_jobs
+downloads
+message_logs
+
+Users:
+
+id
+telegram_user_id
+username
+first_name
+last_name
+created_at
+last_seen_at
+
+==================================================
+28. SESSION STATE
+==================================================
+
+Use Redis for short-lived session state.
+
+Store:
+
+currentSearch
+searchResults
+selectedMedia
+selectedSeason
+selectedEpisode
+selectedQuality
+selectedSubtitle
+
+Session TTL:
+
+15 minutes by default.
+
+==================================================
+29. RATE LIMITING
+==================================================
+
+Implement configurable limits.
+
+Example:
+
+10 searches/minute/user
+50 searches/hour/user
+2 active media jobs/user
+
+Protect:
+
+• Telegram bot
+• ZST API
+• Redis
+• CPU
+• FFmpeg
+• Storage
+• Bandwidth
+
+==================================================
+30. ADMIN
+==================================================
+
+Implement an admin system.
+
+Admin IDs come from:
+
+ADMIN_TELEGRAM_IDS
+
+Admin statistics:
+
+Users
+Searches
+Downloads
+Active jobs
+Failed jobs
+Queue length
+Storage usage
+API latency
+
+Admin actions:
+
+Retry job
+Cancel job
+Delete generated media
+Clear cache
+Maintenance mode
+View errors
+Configure limits
+
+Never expose admin controls to normal users.
+
+==================================================
+31. COMMANDS
+==================================================
+
+Implement:
+
+/start
+/help
+/menu
+/search
+/trending
+/latest
+/movies
+/series
+/cancel
+/mydownloads
+
+Optional:
+
+/history
+
+==================================================
+32. DEEP LINKS
+==================================================
+
+Support:
+
+https://t.me/YOUR_BOT?start=movie_ID
+
+and similar safe deep links.
+
+Validate all incoming deep-link parameters.
+
+==================================================
+33. ERROR HANDLING
+==================================================
+
+Never expose stack traces to users.
+
+ZST unavailable:
+
+⚠️ Movie service is temporarily unavailable.
+
+Movie not found:
+
+🔎 No results found.
+
+Invalid selection:
+
+⚠️ That option is no longer available. Please try again.
+
+Processing failure:
+
+⚠️ We couldn't prepare that media right now.
+
+Expired URL:
+
+Automatically regenerate when possible.
+
+==================================================
+34. SECURITY
+==================================================
+
+Never expose:
+
+TELEGRAM_BOT_TOKEN
+ZST_API_KEY
+DATABASE_URL
+REDIS credentials
+Storage credentials
+
+Never put secrets in:
+
+• frontend code
+• GitHub
+• README
+• logs
+• Telegram messages
+• source code
+
+Use environment variables.
+
+Validate all external API responses.
+
+Validate all user input.
+
+Use rate limiting.
+
+Use secure download tokens.
+
+==================================================
+35. LOGGING
+==================================================
+
+Use structured Pino logging.
+
+Track:
+
+requestId
+telegramUserId
+operation
+duration
+status
+error
+
+Never log secrets or Authorization headers.
+
+==================================================
+36. HEALTH CHECK
+==================================================
+
+Implement:
+
+GET /health
+
+GET /health/ready
+
+Example:
+
+{
+  "status": "ok",
+  "database": "connected",
+  "redis": "connected",
+  "worker": "running"
+}
+
+==================================================
+37. TESTING
+==================================================
+
+Create tests for:
+
+Telegram commands
+Telegram callbacks
+Search
+Movie details
+Series
+Seasons
+Episodes
+Playback
+Subtitle parsing
+Media processing
+Redis
+BullMQ
+PostgreSQL
+Storage
+Download tokens
+Rate limits
+Error handling
+
+Mock external services during unit tests.
+
+Never use production secrets in tests.
+
+==================================================
+38. DOCKER
+==================================================
+
+Create:
+
+Dockerfile
+docker-compose.yml
+
+Docker Compose should support:
+
+bot
+worker
+redis
+postgres
+
+Managed PostgreSQL/Redis may be used in production.
+
+FFmpeg must be available inside the worker container.
+
+==================================================
+39. DEPLOYMENT
+==================================================
+
+The application must be deployable as:
+
+Bot/API Server
++
+Media Worker
++
+Redis
++
+PostgreSQL
++
+Object Storage
+
+The developer's laptop must NOT be required for production operation.
+
+Configure:
+
+• automatic restart
+• health checks
+• logs
+• environment variables
+• worker concurrency
+• graceful shutdown
+
+==================================================
+40. 24/7 OPERATION
+==================================================
+
+The architecture must support continuous operation.
+
+If the bot server restarts:
+
+• recover safely
+• reconnect Telegram
+• reconnect Redis
+• reconnect database
+
+If a worker restarts:
+
+• queued jobs must not silently disappear
+• failed jobs must be recoverable
+• temporary files must be cleaned
+
+If ZST becomes temporarily unavailable:
+
+• retry with exponential backoff
+• respect rate limits
+• fail gracefully
+
+==================================================
+41. PERFORMANCE
+==================================================
+
+Optimize:
+
+• API caching
+• database queries
+• Redis sessions
+• duplicate jobs
+• FFmpeg concurrency
+• storage cleanup
+• Telegram message editing
+
+Do not start unlimited FFmpeg processes.
+
+MAX_WORKERS must be configurable.
+
+==================================================
+42. USER EXPERIENCE
+==================================================
+
+The bot should feel like a real application.
+
+Use concise messages.
+
+Use inline keyboards.
+
+Use message editing rather than flooding the chat.
+
+Example:
+
+User:
+Avengers
+
+Bot:
+🔎 Searching...
+
+Then edit to:
+
+🎬 SEARCH RESULTS
+
+Then:
+
+🎬 DETAILS
+
+Then:
+
+⬇️ SELECT QUALITY
+
+Then:
+
+⏳ PROCESSING
+
+Then:
+
+✅
+
+HERE ARE THE APIS
+THIS IS WHERE TO RESEARCH: ZSTLASB.CYOU
+THE API KEY:zv_live_350fd39a228ed60b401e1d798aef5aa2aff9937f8ea64ef1
+My TELEGRAM bot token : 8949983147:AAFlalMwk1r-ENZaJQQMvKxsAaIu3LUjhWs
+IF STILL NEEDED CREDENTIALS NOTIFY 
+
+Good luck building 
